@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from datetime import date, timedelta
 import random
 import re
@@ -18,12 +19,16 @@ from bs4 import BeautifulSoup, Tag
 log = logging.getLogger(__name__)
 
 BASE = "https://krisha.kz"
+# Сборщик представляется честно: по этому имени (или по ключу ниже) Krisha может пропускать его без анти-бот проверки,
+# если согласует доступ. Имя и ключ задаются секретами репозитория, в коде их нет.
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/126.0 Safari/537.36",
+    "User-Agent": os.environ.get("KRISHA_USER_AGENT")
+    or "KvartiraTracker/1.0 (personal apartment tracker; +https://github.com/romanyurkin2024/run_program)",
     "Accept-Language": "ru-RU,ru;q=0.9",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 }
+if os.environ.get("KRISHA_ACCESS_HEADER") and os.environ.get("KRISHA_ACCESS_TOKEN"):
+    HEADERS[os.environ["KRISHA_ACCESS_HEADER"]] = os.environ["KRISHA_ACCESS_TOKEN"]
 
 
 class Blocked(Exception):
